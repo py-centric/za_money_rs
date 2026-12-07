@@ -350,8 +350,50 @@ mod tests {
             Err(MoneyError::Overflow)
         );
         assert_eq!(
+            ZarCents(i64::MIN).checked_sub(ZarCents(1)),
+            Err(MoneyError::Overflow)
+        );
+        assert_eq!(ZarCents(i64::MIN).checked_neg(), Err(MoneyError::Overflow));
+        assert_eq!(
+            ZarCents::from_rands(i64::MAX),
+            Err(MoneyError::Overflow)
+        );
+        assert_eq!(
             ZarCents(100).checked_div_round_half_even(0),
             Err(MoneyError::DivisionByZero)
         );
+        assert_eq!(
+            div_round_half_even_i128(10, 0),
+            Err(MoneyError::DivisionByZero)
+        );
+        assert_eq!(ZarCents(100).split_equal(0), Err(MoneyError::DivisionByZero));
+    }
+
+    #[test]
+    fn constructors_arithmetic_display_and_parse_edges() {
+        let a = ZarCents::from_rands(25).unwrap();
+        assert_eq!(a, ZarCents::from_cents(2_500));
+        assert_eq!(a.cents(), 2_500);
+        assert!(!a.is_negative());
+        assert_eq!(a.checked_neg().unwrap(), ZarCents(-2_500));
+        assert!(a.checked_neg().unwrap().is_negative());
+        assert_eq!(a.checked_div_round_half_even(2).unwrap(), ZarCents(1_250));
+        assert_eq!(format!("{a}"), "R 25.00");
+
+        // Negative denominator and half-away/even rounding
+        assert_eq!(div_round_half_even_i128(5, -2).unwrap(), -2);
+        assert_eq!(div_round_half_even_i128(7, -2).unwrap(), -4);
+        assert_eq!(div_round_half_even_i128(-7, -2).unwrap(), 4);
+        assert_eq!(div_round_half_even_i128(-8, 3).unwrap(), -3);
+
+        // Parse variants and error paths
+        assert_eq!(ZarCents::parse_zar("R -42.50").unwrap(), ZarCents(-4_250));
+        assert_eq!(ZarCents::parse_zar("zar 1_000.").unwrap(), ZarCents(100_000));
+        assert_eq!(ZarCents::parse_zar(".75").unwrap(), ZarCents(75));
+        assert!(ZarCents::parse_zar("").is_err());
+        assert!(ZarCents::parse_zar("R ").is_err());
+        assert!(ZarCents::parse_zar("1.2.3").is_err());
+        assert!(ZarCents::parse_zar("12a.00").is_err());
+        assert!(ZarCents::parse_zar("12.ab").is_err());
     }
 }

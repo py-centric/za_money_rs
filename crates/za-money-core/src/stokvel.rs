@@ -267,4 +267,110 @@ mod tests {
         assert_eq!(report.total_arrears, ZarCents(20_000));
         assert_eq!(report.total_collected, ZarCents(80_000));
     }
+
+    #[test]
+    fn stokvel_validation_credits_and_unknown_members() {
+        let valid_cfg = StokvelConfig {
+            members: vec!["Thabo".into(), "Naledi".into()],
+            monthly_contribution: ZarCents(50_000),
+            start_year: 2026,
+            start_month: 1,
+        };
+
+        // Config validation errors
+        assert!(generate_stokvel_schedule(&StokvelConfig {
+            members: vec![],
+            ..valid_cfg.clone()
+        })
+        .is_err());
+        assert!(generate_stokvel_schedule(&StokvelConfig {
+            monthly_contribution: ZarCents(0),
+            ..valid_cfg.clone()
+        })
+        .is_err());
+        assert!(generate_stokvel_schedule(&StokvelConfig {
+            start_month: 13,
+            ..valid_cfg.clone()
+        })
+        .is_err());
+        assert!(generate_stokvel_schedule(&StokvelConfig {
+            members: vec!["  ".into()],
+            ..valid_cfg.clone()
+        })
+        .is_err());
+        assert!(generate_stokvel_schedule(&StokvelConfig {
+            members: vec!["Thabo".into(), "Thabo".into()],
+            ..valid_cfg.clone()
+        })
+        .is_err());
+
+        // Entry validation errors
+        assert!(verify_stokvel_ledger(
+            &valid_cfg,
+            1,
+            &[StokvelContribution {
+                cycle_index: 1,
+                member: "Thabo".into(),
+                amount: ZarCents(-100),
+            }]
+        )
+        .is_err());
+        assert!(verify_stokvel_ledger(
+            &valid_cfg,
+            1,
+            &[StokvelContribution {
+                cycle_index: 0,
+                member: "Thabo".into(),
+                amount: ZarCents(50_000),
+            }]
+        )
+        .is_err());
+
+        // Overpayment credit and unknown member tracking
+        let report = verify_stokvel_ledger(
+            &valid_cfg,
+            1,
+            &[
+                StokvelContribution {
+                    cycle_index: 1,
+                    member: "Thabo".into(),
+                    amount: ZarCents(60_000),
+                },
+                StokvelContribution {
+                    cycle_index: 1,
+                    member: "Naledi".into(),
+                    amount: ZarCents(50_000),
+                },
+                StokvelContribution {
+                    cycle_index: 1,
+                    member: "Ghost".into(),
+                    amount: ZarCents(10_000),
+                },
+            ],
+        )
+        .unwrap();
+        assert!(!report.is_balanced);
+        assert_eq!(report.total_credits, ZarCents(10_000));
+        assert_eq!(report.unknown_members, vec!["Ghost".to_string()]);
+
+        // Balanced state
+        let balanced = verify_stokvel_ledger(
+            &valid_cfg,
+            1,
+            &[
+                StokvelContribution {
+                    cycle_index: 1,
+                    member: "Thabo".into(),
+                    amount: ZarCents(50_000),
+                },
+                StokvelContribution {
+                    cycle_index: 1,
+                    member: "Naledi".into(),
+                    amount: ZarCents(50_000),
+                },
+            ],
+        )
+        .unwrap();
+        assert!(balanced.is_balanced);
+    }
 }
