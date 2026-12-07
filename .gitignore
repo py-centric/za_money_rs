@@ -1,0 +1,28 @@
+# Rust
+/target/
+Cargo.lock
+
+# Node / Bun
+node_modules/
+dist/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Dart / Flutter
+.dart_tool/
+.packages
+pubspec.lock
+
+# Kotlin / Gradle
+.gradle/
+build/
+*.iml
+
+# OS / Editor
+.DS_Store
+*.swp

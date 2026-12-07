@@ -1,0 +1,44 @@
+# Pure FOSS workspace configuration for za_money_rs.
+# Strictly adheres to Zero Unicode Em-Dash / En-Dash policy.
+
+[workspace]
+name = "za_money_rs"
+proprietary = false
+visibility = "public"
+allow_forking = true
+
+[toolchain]
+rust = ">=1.80.0"
+bun = ">=1.1.0"
+uv = ">=0.4.0"
+dart = ">=3.5.0"
+git = ">=2.30.0"
+
+[project]
+name = "za_money_rs"
+version = "0.1.0"
+license = "Apache-2.0 OR MIT"
+layer = "L1"
+engagement_tier = "internal-adjacent"
+license_posture = "osi-permissive"
+kind = "library"
+language = "rust"
+description = "Pure FOSS polyglot South African and general financial math library with exact integer minor-unit ZAR arithmetic"
+allow_forking = true
+tags = ["layer1", "rust", "fintech", "south-africa", "zar", "ffi", "polyglot", "foss"]
+
+[surfaces.ui]
+status = "none"
+target = "none"
+
+[surfaces.tui]
+status = "none"
+target = "none"
+
+[surfaces.cli]
+status = "none"
+target = "none"
+
+[surfaces.mcp]
+status = "none"
+target = "none"

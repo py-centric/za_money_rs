@@ -1,0 +1,21 @@
+[package]
+name = "za-money-ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "C-ABI (cdylib + staticlib) FFI bindings for za-money-core"
+
+[lib]
+name = "za_money_ffi"
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+za-money-core = { path = "../za-money-core" }
+
+[lints]
+workspace = true
