@@ -16,7 +16,7 @@ git = ">=2.30.0"
 
 [project]
 name = "za_money_rs"
-version = "0.1.0"
+version = "1.0.0"
 license = "Apache-2.0 OR MIT"
 layer = "L1"
 engagement_tier = "internal-adjacent"
