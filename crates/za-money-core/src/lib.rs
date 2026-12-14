@@ -26,8 +26,8 @@ pub use electricity::{
 };
 pub use error::MoneyError;
 pub use loan::{
-    build_amortisation_schedule, stress_test_loan, AmortisationRow, AmortisationSchedule,
-    LoanSpec, LoanStressScenario,
+    build_amortisation_schedule, stress_test_loan, AmortisationRow, AmortisationSchedule, LoanSpec,
+    LoanStressScenario,
 };
 pub use paye::{
     annual_rebates_2026_27, calculate_monthly_sdl, calculate_monthly_uif, calculate_paye_2026_27,
@@ -39,5 +39,7 @@ pub use stokvel::{
     generate_stokvel_schedule, verify_stokvel_ledger, MemberLedgerStatus, StokvelAuditReport,
     StokvelConfig, StokvelContribution, StokvelPayoutSlot,
 };
-pub use vat::{add_vat, add_vat_15, split_vat_15_inclusive, split_vat_inclusive, VatBreakdown, SA_VAT_RATE_BPS};
+pub use vat::{
+    add_vat, add_vat_15, split_vat_15_inclusive, split_vat_inclusive, VatBreakdown, SA_VAT_RATE_BPS,
+};
 pub use zar::{div_round_half_even_i128, ZarCents, BPS_SCALE};

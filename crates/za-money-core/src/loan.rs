@@ -163,7 +163,8 @@ pub fn build_amortisation_schedule(spec: LoanSpec) -> Result<AmortisationSchedul
     };
 
     let monthly_instalment = ZarCents(monthly_pmt_i64);
-    let mut rows = Vec::with_capacity(usize::try_from(spec.term_months).map_err(|_| MoneyError::Overflow)?);
+    let mut rows =
+        Vec::with_capacity(usize::try_from(spec.term_months).map_err(|_| MoneyError::Overflow)?);
     let mut balance = spec.principal;
     let mut total_interest = ZarCents::ZERO;
     let mut total_instalments = ZarCents::ZERO;
@@ -274,7 +275,10 @@ mod tests {
         };
         let sched = build_amortisation_schedule(spec).unwrap();
         assert_eq!(sched.rows.len(), 72);
-        assert_eq!(sched.rows.last().unwrap().closing_balance, ZarCents(12_000_000));
+        assert_eq!(
+            sched.rows.last().unwrap().closing_balance,
+            ZarCents(12_000_000)
+        );
         // Total repayment == principal + total_interest
         assert_eq!(
             sched.total_repayment,

@@ -189,7 +189,10 @@ pub fn verify_stokvel_ledger(
     let mut member_statuses = Vec::with_capacity(config.members.len());
 
     for member in &config.members {
-        let actual = totals.get(member.as_str()).copied().unwrap_or(ZarCents::ZERO);
+        let actual = totals
+            .get(member.as_str())
+            .copied()
+            .unwrap_or(ZarCents::ZERO);
         total_collected = total_collected.checked_add(actual)?;
 
         let (arrears, credit) = if actual < expected_per_member {
@@ -245,7 +248,10 @@ mod tests {
         };
         let sched = generate_stokvel_schedule(&cfg).unwrap();
         assert_eq!(sched.len(), 3);
-        assert_eq!((sched[0].year, sched[0].month, sched[0].payout_amount), (2026, 11, ZarCents(300_000)));
+        assert_eq!(
+            (sched[0].year, sched[0].month, sched[0].payout_amount),
+            (2026, 11, ZarCents(300_000))
+        );
         assert_eq!((sched[1].year, sched[1].month), (2026, 12));
         assert_eq!((sched[2].year, sched[2].month), (2027, 1));
     }
@@ -259,8 +265,16 @@ mod tests {
             start_month: 1,
         };
         let entries = vec![
-            StokvelContribution { cycle_index: 1, member: "Thabo".into(), amount: ZarCents(50_000) },
-            StokvelContribution { cycle_index: 1, member: "Naledi".into(), amount: ZarCents(30_000) },
+            StokvelContribution {
+                cycle_index: 1,
+                member: "Thabo".into(),
+                amount: ZarCents(50_000),
+            },
+            StokvelContribution {
+                cycle_index: 1,
+                member: "Naledi".into(),
+                amount: ZarCents(30_000),
+            },
         ];
         let report = verify_stokvel_ledger(&cfg, 1, &entries).unwrap();
         assert!(!report.is_balanced);

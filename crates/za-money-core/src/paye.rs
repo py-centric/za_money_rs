@@ -172,8 +172,10 @@ pub fn calculate_paye_2026_27(
     }
 
     let excess = i128::from(annual_cents) - i128::from(chosen.lower_bound_cents);
-    let marginal_tax = div_round_half_even_i128(excess * i128::from(chosen.marginal_rate_bps), BPS_SCALE)?;
-    let annual_tax_before_rebates = ZarCents(chosen.base_tax_cents).checked_add(ZarCents(marginal_tax))?;
+    let marginal_tax =
+        div_round_half_even_i128(excess * i128::from(chosen.marginal_rate_bps), BPS_SCALE)?;
+    let annual_tax_before_rebates =
+        ZarCents(chosen.base_tax_cents).checked_add(ZarCents(marginal_tax))?;
 
     let annual_rebates = annual_rebates_2026_27(age);
     let annual_paye = if annual_tax_before_rebates > annual_rebates {

@@ -11,7 +11,9 @@ pub const BPS_SCALE: i128 = 10_000;
 ///
 /// Stores amounts strictly as 64-bit signed integer cents (100 cents = R 1.00).
 /// Never uses floating-point arithmetic.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default, Serialize, Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default, Serialize, Deserialize,
+)]
 #[serde(transparent)]
 pub struct ZarCents(pub i64);
 
@@ -28,10 +30,7 @@ impl ZarCents {
     /// Constructs `ZarCents` from whole Rands, checking for overflow.
     #[inline]
     pub fn from_rands(rands: i64) -> Result<Self, MoneyError> {
-        rands
-            .checked_mul(100)
-            .map(Self)
-            .ok_or(MoneyError::Overflow)
+        rands.checked_mul(100).map(Self).ok_or(MoneyError::Overflow)
     }
 
     /// Returns the raw integer cents value.
@@ -314,8 +313,14 @@ mod tests {
         assert_eq!(ZarCents(0).format_zar(), "R 0.00");
         assert_eq!(ZarCents(5).format_zar(), "R 0.05");
 
-        assert_eq!(ZarCents::parse_zar("R 12,345.67").unwrap(), ZarCents(1_234_567));
-        assert_eq!(ZarCents::parse_zar("-R 12,345.67").unwrap(), ZarCents(-1_234_567));
+        assert_eq!(
+            ZarCents::parse_zar("R 12,345.67").unwrap(),
+            ZarCents(1_234_567)
+        );
+        assert_eq!(
+            ZarCents::parse_zar("-R 12,345.67").unwrap(),
+            ZarCents(-1_234_567)
+        );
         assert_eq!(ZarCents::parse_zar("ZAR 50.5").unwrap(), ZarCents(5_050));
         assert_eq!(ZarCents::parse_zar("100").unwrap(), ZarCents(10_000));
         assert!(ZarCents::parse_zar("12.345").is_err());
@@ -354,10 +359,7 @@ mod tests {
             Err(MoneyError::Overflow)
         );
         assert_eq!(ZarCents(i64::MIN).checked_neg(), Err(MoneyError::Overflow));
-        assert_eq!(
-            ZarCents::from_rands(i64::MAX),
-            Err(MoneyError::Overflow)
-        );
+        assert_eq!(ZarCents::from_rands(i64::MAX), Err(MoneyError::Overflow));
         assert_eq!(
             ZarCents(100).checked_div_round_half_even(0),
             Err(MoneyError::DivisionByZero)
@@ -366,7 +368,10 @@ mod tests {
             div_round_half_even_i128(10, 0),
             Err(MoneyError::DivisionByZero)
         );
-        assert_eq!(ZarCents(100).split_equal(0), Err(MoneyError::DivisionByZero));
+        assert_eq!(
+            ZarCents(100).split_equal(0),
+            Err(MoneyError::DivisionByZero)
+        );
     }
 
     #[test]
@@ -388,7 +393,10 @@ mod tests {
 
         // Parse variants and error paths
         assert_eq!(ZarCents::parse_zar("R -42.50").unwrap(), ZarCents(-4_250));
-        assert_eq!(ZarCents::parse_zar("zar 1_000.").unwrap(), ZarCents(100_000));
+        assert_eq!(
+            ZarCents::parse_zar("zar 1_000.").unwrap(),
+            ZarCents(100_000)
+        );
         assert_eq!(ZarCents::parse_zar(".75").unwrap(), ZarCents(75));
         assert!(ZarCents::parse_zar("").is_err());
         assert!(ZarCents::parse_zar("R ").is_err());

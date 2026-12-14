@@ -189,7 +189,9 @@ pub extern "C" fn za_money_loan_schedule_json(
 /// # Safety
 /// `request_json` must be a valid NUL-terminated UTF-8 JSON string.
 #[no_mangle]
-pub unsafe extern "C" fn za_money_loan_stress_test_json(request_json: *const c_char) -> *mut c_char {
+pub unsafe extern "C" fn za_money_loan_stress_test_json(
+    request_json: *const c_char,
+) -> *mut c_char {
     let raw = match unsafe { read_c_str(request_json) } {
         Ok(s) => s,
         Err(e) => return json_result::<(), _>(Err(e)),
@@ -285,12 +287,18 @@ mod tests {
 
         let formatted = za_money_format_zar(1_234_567);
         assert!(!formatted.is_null());
-        let text = unsafe { CStr::from_ptr(formatted) }.to_str().unwrap().to_owned();
+        let text = unsafe { CStr::from_ptr(formatted) }
+            .to_str()
+            .unwrap()
+            .to_owned();
         unsafe { za_money_string_free(formatted) };
         assert_eq!(text, "R 12,345.67");
 
         let vat_ptr = za_money_vat_split_inclusive_json(11_500, 1_500);
-        let vat_json = unsafe { CStr::from_ptr(vat_ptr) }.to_str().unwrap().to_owned();
+        let vat_json = unsafe { CStr::from_ptr(vat_ptr) }
+            .to_str()
+            .unwrap()
+            .to_owned();
         unsafe { za_money_string_free(vat_ptr) };
         let parsed: serde_json::Value = serde_json::from_str(&vat_json).unwrap();
         assert_eq!(parsed["ok"]["excl_cents"], 10_000);
